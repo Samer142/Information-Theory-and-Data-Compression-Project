@@ -1,0 +1,18 @@
+{
+    "generated_at": "2026-05-06T05:04:53",
+    "files": [
+        {
+            "name": "decompressed_test.txt (6)",
+            "original_size": 363,
+            "huffman_compressed_size": 305,
+            "lzw_compressed_size": 218,
+            "huffman_ratio": 1.1901639344262296,
+            "lzw_ratio": 1.665137614678899,
+            "huffman_reduction": 15.977961432506888,
+            "lzw_reduction": 39.94490358126722,
+            "huffman_time": 0.00010370000381954014,
+            "lzw_time": 0.00012149999383836985,
+            "entropy": 3.111368574670872
+        }
+    ]
+}

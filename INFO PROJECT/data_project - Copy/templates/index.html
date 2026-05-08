@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataCompress — Compression Algorithms Visualizer</title>
+  <meta name="description" content="A modern, interactive visualization dashboard for Huffman, LZW, and Hamming compression algorithms. Explore metrics, charts, and analysis results." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR NAV ===== -->
+  <nav class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="2" y="2" width="10" height="10" rx="2" fill="#6366f1"/>
+          <rect x="16" y="2" width="10" height="10" rx="2" fill="#8b5cf6"/>
+          <rect x="2" y="16" width="10" height="10" rx="2" fill="#a78bfa"/>
+          <rect x="16" y="16" width="10" height="10" rx="2" fill="#c4b5fd"/>
+        </svg>
+      </div>
+      <span class="logo-text">DataCompress</span>
+    </div>
+
+    <ul class="nav-links">
+      <li><a href="#dashboard" class="nav-link active" data-section="dashboard" id="nav-dashboard">
+        <span class="nav-icon">◱</span><span class="nav-label">Dashboard</span>
+      </a></li>
+      <li><a href="#home" class="nav-link" data-section="home" id="nav-home">
+        <span class="nav-icon">⌂</span><span class="nav-label">Welcome</span>
+      </a></li>
+      <li><a href="#huffman" class="nav-link" data-section="huffman" id="nav-huffman">
+        <span class="nav-icon">⟨⟩</span><span class="nav-label">Huffman</span>
+      </a></li>
+      <li><a href="#lzw" class="nav-link" data-section="lzw" id="nav-lzw">
+        <span class="nav-icon">⊞</span><span class="nav-label">LZW</span>
+      </a></li>
+      <li><a href="#hamming" class="nav-link" data-section="hamming" id="nav-hamming">
+        <span class="nav-icon">⚡</span><span class="nav-label">Hamming</span>
+      </a></li>
+      <li><a href="#analysis" class="nav-link" data-section="analysis" id="nav-analysis">
+        <span class="nav-icon">◈</span><span class="nav-label">Analysis</span>
+      </a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <div class="status-dot"></div>
+      <span>Python scripts offline</span>
+    </div>
+  </nav>
+
+  <!-- ===== MOBILE TOPBAR ===== -->
+  <header class="topbar" id="topbar">
+    <button class="hamburger" id="hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <span class="topbar-title">DataCompress</span>
+    <div class="topbar-badge">Visualization Mode</div>
+  </header>
+
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="main-content" id="main-content">
+
+    <!-- ========== DASHBOARD ========== -->
+    <section class="section active" id="dashboard" data-section="dashboard">
+      <div class="dash-header">
+        <h1 class="dash-title">System Dashboard</h1>
+        <div style="display:flex; align-items:center; gap:8px; font-size:0.8rem; color:#34d399;">
+          <span class="dash-pulse"></span> Python Backend Online
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <!-- Card 1: System Health -->
+        <div class="glass-card" style="display:flex; flex-direction:column; align-items:center; text-align:center;">
+          <div class="neon-ring">
+            <div class="neon-ring-inner">100%</div>
+          </div>
+          <h3 style="color:#e2e8f0; font-size:1.1rem; margin-bottom:8px;">System Health</h3>
+          <p style="color:#64748b; font-size:0.85rem;">All compression and error correction endpoints are functioning optimally.</p>
+        </div>
+
+        <!-- Card 2: Quick Stats & Actions -->
+        <div class="glass-card">
+          <h3 style="color:#e2e8f0; font-size:1.1rem; margin-bottom:16px;">Quick Analytics</h3>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:24px;">
+            <div style="background:rgba(0,0,0,0.3); padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.05);">
+              <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase;">Files Processed</div>
+              <div style="font-size:1.8rem; font-weight:800; color:#6366f1; font-family:'JetBrains Mono',monospace;" id="dash-total-files">0</div>
+            </div>
+            <div style="background:rgba(0,0,0,0.3); padding:16px; border-radius:12px; border:1px solid rgba(255,255,255,0.05);">
+              <div style="font-size:0.75rem; color:#64748b; text-transform:uppercase;">Best Ratio</div>
+              <div style="font-size:1.8rem; font-weight:800; color:#34d399; font-family:'JetBrains Mono',monospace;" id="dash-best-ratio">—</div>
+            </div>
+          </div>
+
+          <h3 style="color:#e2e8f0; font-size:0.9rem; margin-bottom:12px;">Quick Launch</h3>
+          <div class="quick-actions">
+            <button class="action-btn" onclick="navigateTo('huffman')">
+              <span style="font-size:1.2rem;">⟨⟩</span>
+              <span style="font-size:0.75rem; font-weight:600;">Huffman</span>
+            </button>
+            <button class="action-btn" onclick="navigateTo('lzw')">
+              <span style="font-size:1.2rem;">⊞</span>
+              <span style="font-size:0.75rem; font-weight:600;">LZW</span>
+            </button>
+            <button class="action-btn" onclick="navigateTo('hamming')">
+              <span style="font-size:1.2rem;">⚡</span>
+              <span style="font-size:0.75rem; font-weight:600;">Hamming</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== HOME ========== -->
+    <section class="section hidden" id="home" data-section="home">
+      <div class="hero-container">
+        <div class="hero-badge">📦 Data Compression Project</div>
+        <h1 class="hero-title">
+          Compression Algorithms<br/>
+          <span class="gradient-text">Visualized</span>
+        </h1>
+        <p class="hero-subtitle">
+          Explore Huffman coding, LZW compression, and Hamming error correction through
+          interactive charts and side-by-side metric comparisons. Results generated by Python scripts.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-primary" onclick="navigateTo('analysis')">
+            View Analysis <span>→</span>
+          </button>
+          <button class="btn-ghost" onclick="navigateTo('huffman')">
+            Explore Algorithms
+          </button>
+        </div>
+      </div>
+
+      <!-- Algorithm Cards -->
+      <div class="cards-row">
+        <div class="algo-card" onclick="navigateTo('huffman')">
+          <div class="algo-card-icon huffman-icon">⟨⟩</div>
+          <h3>Huffman Coding</h3>
+          <p>Variable-length prefix codes based on symbol frequency. Optimal for known distributions.</p>
+          <div class="algo-card-footer">
+            <span class="tag">Lossless</span>
+            <span class="tag">Entropy Coding</span>
+          </div>
+          <div class="algo-card-arrow">→</div>
+        </div>
+
+        <div class="algo-card" onclick="navigateTo('lzw')">
+          <div class="algo-card-icon lzw-icon">⊞</div>
+          <h3>LZW Compression</h3>
+          <p>Dictionary-based algorithm building patterns dynamically. No preprocessing required.</p>
+          <div class="algo-card-footer">
+            <span class="tag">Lossless</span>
+            <span class="tag">Dictionary</span>
+          </div>
+          <div class="algo-card-arrow">→</div>
+        </div>
+
+        <div class="algo-card" onclick="navigateTo('hamming')">
+          <div class="algo-card-icon hamming-icon">⚡</div>
+          <h3>Hamming Code</h3>
+          <p>Error detection and correction using parity bits. Fixes single-bit errors reliably.</p>
+          <div class="algo-card-footer">
+            <span class="tag">Error Correction</span>
+            <span class="tag">Parity</span>
+          </div>
+          <div class="algo-card-arrow">→</div>
+        </div>
+      </div>
+
+      <!-- Stats Overview -->
+      <div class="section-header">
+        <h2>Project Overview</h2>
+        <p>Summary metrics from all compression tests</p>
+      </div>
+      <div class="overview-stats" id="overview-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="ov-files">—</div>
+          <div class="stat-label">Files Analyzed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="ov-best-ratio">—</div>
+          <div class="stat-label">Best Ratio (Huffman)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="ov-entropy">—</div>
+          <div class="stat-label">Avg Entropy (bits/byte)</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="ov-errors">—</div>
+          <div class="stat-label">Hamming Errors Fixed</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== HUFFMAN ========== -->
+    <section class="section hidden" id="huffman" data-section="huffman">
+      <div class="page-header">
+        <div class="page-header-icon huffman-icon">⟨⟩</div>
+        <div>
+          <h1>Huffman Coding</h1>
+          <p>Variable-length entropy encoding based on character frequency tables</p>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="explainer-box">
+        <h3>🔬 How It Works</h3>
+        <div class="explainer-steps">
+          <div class="step"><span class="step-num">1</span><div><strong>Frequency Analysis</strong><p>Count occurrences of each byte/character in the input.</p></div></div>
+          <div class="step"><span class="step-num">2</span><div><strong>Build Priority Queue</strong><p>Insert all symbols into a min-heap sorted by frequency.</p></div></div>
+          <div class="step"><span class="step-num">3</span><div><strong>Construct Tree</strong><p>Repeatedly merge the two lowest-frequency nodes until one root remains.</p></div></div>
+          <div class="step"><span class="step-num">4</span><div><strong>Generate Codes</strong><p>Traverse left = 0, right = 1. Shorter codes for frequent symbols.</p></div></div>
+        </div>
+      </div>
+
+      <!-- Upload + Compress/Decompress -->
+      <div class="section-header">
+        <h2>Compress / Decompress Any File</h2>
+        <p>Upload any file — results are computed in real-time and saved to your project folders</p>
+      </div>
+
+      <div class="folder-bar">
+        <button class="btn-pick-folder btn-ghost">📁 Select Project Folder</button>
+        <span class="folder-status">Not selected — files will be downloaded instead</span>
+      </div>
+
+      <div class="upload-zone" id="huff-drop">
+        <div class="upload-icon">⟨⟩</div>
+        <div class="upload-text">Drop any file here or <span class="upload-link">click to browse</span></div>
+        <div class="upload-sub">Supports any file type — text, binary, images, etc.</div>
+        <input type="file" id="huff-input" hidden />
+      </div>
+      <div class="file-chosen" id="huff-filename">No file selected</div>
+
+      <div class="op-buttons" id="huff-ops" style="display:none">
+        <button class="btn-primary" id="btn-huff-compress">🗜️ Compress → .huff</button>
+        <button class="btn-ghost"   id="btn-huff-decompress">📂 Decompress (.huff file)</button>
+      </div>
+      <pre class="op-result" id="huff-result" style="display:none"></pre>
+
+      <div class="section-header">
+        <h2>Live Compression Metrics</h2>
+        <p>Computed from your uploaded file</p>
+      </div>
+      <div class="metrics-grid" id="huffman-metrics">
+        <div class="metric-placeholder">Upload a file above to see real metrics</div>
+      </div>
+
+      <!-- Tree visual -->
+      <div class="section-header">
+        <h2>Huffman Tree — test.txt</h2>
+        <p>Simplified tree for demonstration (top 8 symbols)</p>
+      </div>
+      <div class="tree-container">
+        <div class="tree-visual" id="huffman-tree">
+          <div class="tree-node root">
+            <div class="node-box root-node">363</div>
+            <div class="tree-children">
+              <div class="tree-branch">
+                <div class="branch-label">0</div>
+                <div class="node-box inner-node">180</div>
+                <div class="tree-children">
+                  <div class="tree-branch">
+                    <div class="branch-label">0</div>
+                    <div class="node-box leaf-node">'k' ×93</div>
+                  </div>
+                  <div class="tree-branch">
+                    <div class="branch-label">1</div>
+                    <div class="node-box inner-node">87</div>
+                    <div class="tree-children">
+                      <div class="tree-branch">
+                        <div class="branch-label">0</div>
+                        <div class="node-box leaf-node">'l' ×51</div>
+                      </div>
+                      <div class="tree-branch">
+                        <div class="branch-label">1</div>
+                        <div class="node-box leaf-node">'n' ×36</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="tree-branch">
+                <div class="branch-label">1</div>
+                <div class="node-box inner-node">183</div>
+                <div class="tree-children">
+                  <div class="tree-branch">
+                    <div class="branch-label">0</div>
+                    <div class="node-box inner-node">97</div>
+                    <div class="tree-children">
+                      <div class="tree-branch">
+                        <div class="branch-label">0</div>
+                        <div class="node-box leaf-node">'j' ×50</div>
+                      </div>
+                      <div class="tree-branch">
+                        <div class="branch-label">1</div>
+                        <div class="node-box leaf-node">'r' ×30</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tree-branch">
+                    <div class="branch-label">1</div>
+                    <div class="node-box leaf-node">'d' ×30+</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Code Table -->
+      <div class="section-header">
+        <h2>Generated Huffman Codes</h2>
+        <p>Estimated codes for test.txt — frequent symbols get shorter codes</p>
+      </div>
+      <div class="code-table-wrapper">
+        <table class="code-table">
+          <thead>
+            <tr><th>Symbol</th><th>Char</th><th>Frequency</th><th>Code</th><th>Code Length</th></tr>
+          </thead>
+          <tbody id="huff-code-table">
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== LZW ========== -->
+    <section class="section hidden" id="lzw" data-section="lzw">
+      <div class="page-header">
+        <div class="page-header-icon lzw-icon">⊞</div>
+        <div>
+          <h1>LZW Compression</h1>
+          <p>Lempel-Ziv-Welch dictionary-based lossless compression algorithm</p>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="explainer-box">
+        <h3>🔬 How It Works</h3>
+        <div class="explainer-steps">
+          <div class="step"><span class="step-num">1</span><div><strong>Initialize Dictionary</strong><p>Start with 256 single-byte entries (all ASCII values 0–255).</p></div></div>
+          <div class="step"><span class="step-num">2</span><div><strong>Pattern Matching</strong><p>Read input byte by byte, extending the current string as long as it exists in the dictionary.</p></div></div>
+          <div class="step"><span class="step-num">3</span><div><strong>Emit & Expand</strong><p>When a new pattern is found, emit the last known code and add the new pattern.</p></div></div>
+          <div class="step"><span class="step-num">4</span><div><strong>Output Stream</strong><p>Each code is stored as a 16-bit integer (2 bytes), for up to 65,535 entries.</p></div></div>
+        </div>
+      </div>
+
+      <!-- Upload + Compress/Decompress -->
+      <div class="section-header">
+        <h2>Compress / Decompress Any File</h2>
+        <p>Upload any file — results computed in real-time, saved to your project folders</p>
+      </div>
+
+      <div class="folder-bar">
+        <button class="btn-pick-folder btn-ghost">📁 Select Project Folder</button>
+        <span class="folder-status">Not selected — files will be downloaded instead</span>
+      </div>
+
+      <div class="upload-zone" id="lzw-drop">
+        <div class="upload-icon">⊞</div>
+        <div class="upload-text">Drop any file here or <span class="upload-link">click to browse</span></div>
+        <div class="upload-sub">Supports any file type — text, binary, images, etc.</div>
+        <input type="file" id="lzw-input" hidden />
+      </div>
+      <div class="file-chosen" id="lzw-filename">No file selected</div>
+
+      <div class="op-buttons" id="lzw-ops" style="display:none">
+        <button class="btn-primary" id="btn-lzw-compress">🗜️ Compress → .lzw</button>
+        <button class="btn-ghost"   id="btn-lzw-decompress">📂 Decompress (.lzw file)</button>
+      </div>
+      <pre class="op-result" id="lzw-result" style="display:none"></pre>
+
+      <div class="section-header">
+        <h2>Live Compression Metrics</h2>
+        <p>Computed from your uploaded file</p>
+      </div>
+      <div class="metrics-grid" id="lzw-metrics">
+        <div class="metric-placeholder">Upload a file above to see real metrics</div>
+      </div>
+
+      <!-- Dictionary growth simulation -->
+      <div class="section-header">
+        <h2>Dictionary Growth Simulation</h2>
+        <p>Demonstration of how LZW dictionary expands — test.txt input</p>
+      </div>
+      <div class="dict-sim-container">
+        <div class="dict-header">
+          <span>Code</span><span>Pattern</span><span>Length</span><span>Step</span>
+        </div>
+        <div class="dict-rows" id="dict-rows">
+          <!-- Filled by JS -->
+        </div>
+        <div class="dict-fade"></div>
+        <div class="dict-info">Dictionary initialized with 256 single-byte entries. Showing first 20 dynamic entries added during compression of <code>test.txt</code>.</div>
+      </div>
+    </section>
+
+    <!-- ========== HAMMING ========== -->
+    <section class="section hidden" id="hamming" data-section="hamming">
+      <div class="page-header">
+        <div class="page-header-icon hamming-icon">⚡</div>
+        <div>
+          <h1>Hamming Code</h1>
+          <p>Single-bit error detection and correction using strategically placed parity bits</p>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <div class="explainer-box">
+        <h3>🔬 How It Works</h3>
+        <div class="explainer-steps">
+          <div class="step"><span class="step-num">1</span><div><strong>Parity Bits</strong><p>Extra check bits are inserted at positions that are powers of 2: 1, 2, 4, 8, ...</p></div></div>
+          <div class="step"><span class="step-num">2</span><div><strong>Syndrome Calculation</strong><p>XOR specific bit positions to compute a syndrome — if non-zero, points to the error.</p></div></div>
+          <div class="step"><span class="step-num">3</span><div><strong>Error Location</strong><p>The syndrome directly encodes the binary position of the corrupted bit.</p></div></div>
+          <div class="step"><span class="step-num">4</span><div><strong>Correction</strong><p>Flip the bit at the syndrome position to recover original data.</p></div></div>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>File-based Error Simulation</h2>
+        <p>Upload a file → encode 7-bit blocks → simulate errors → detect & correct</p>
+      </div>
+
+      <div style="background:rgba(0,0,0,0.3); border:1px solid rgba(255,255,255,0.05); padding:20px; border-radius:12px; margin-bottom:20px;">
+        <h3 style="margin-top:0; font-size:1rem; color:#e2e8f0; margin-bottom:15px;">Channel Configuration</h3>
+        
+        <div style="margin-bottom:15px;">
+          <label style="display:block; margin-bottom:8px; font-size:0.9rem; color:#cbd5e1;">Error Mode</label>
+          <select id="hamming-error-mode" style="width:100%; padding:10px; border-radius:6px; background:#0f172a; border:1px solid #334155; color:#f8fafc;">
+            <option value="single">Single Bit Error (Guaranteed 100% Recovery)</option>
+            <option value="noisy">Noisy Channel (Random Bit Flips - BSC)</option>
+          </select>
+        </div>
+
+        <div id="noise-control-group" style="display:none; opacity:0; transition:opacity 0.3s;">
+          <label for="noise-slider" style="display:flex; justify-content:space-between; color:#cbd5e1; font-size:0.9rem; margin-bottom:8px;">
+            <span>Noise Probability</span>
+            <span id="noise-val" style="color:#6366f1; font-weight:600;">1%</span>
+          </label>
+          <input type="range" id="noise-slider" min="1" max="25" value="1" style="width:100%; accent-color:#6366f1;" />
+          <p style="font-size:0.8rem; color:#64748b; margin-top:8px;">Simulates a real-world Binary Symmetric Channel. At higher noise levels, multiple bits in a single block may flip, exceeding Hamming(7,4)'s 1-bit correction limit!</p>
+        </div>
+      </div>
+
+      <div class="upload-zone" id="hamming-drop">
+        <div class="upload-icon">⚡</div>
+        <div class="upload-text">Drop any file here or <span class="upload-link">click to browse</span></div>
+        <div class="upload-sub">Supports any file type (binary, images, text)</div>
+        <input type="file" id="hamming-input" hidden />
+      </div>
+      <div class="file-chosen" id="hamming-filename">No file selected</div>
+
+      <div class="op-buttons" id="hamming-ops" style="display:none">
+        <button class="btn-primary" id="btn-hamming-process">⚡ Run Hamming Process</button>
+      </div>
+      <pre class="op-result" id="hamming-result" style="display:none"></pre>
+
+      <!-- Stats row -->
+      <div class="hamming-stats" style="margin-top:20px;">
+        <div class="h-stat">
+          <div class="h-stat-val" id="h-stat-detected">—</div>
+          <div class="h-stat-label">Errors Detected & Fixed</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-val" id="h-stat-integrity">100%</div>
+          <div class="h-stat-label">Data Integrity Restored</div>
+        </div>
+        <div class="h-stat">
+          <div class="h-stat-val">Hamming(7,4)</div>
+          <div class="h-stat-label">Code Type</div>
+        </div>
+      </div>
+
+      <!-- Parity bit table -->
+      <div class="section-header">
+        <h2>Hamming(7,4) Encoding Table</h2>
+        <p>Mapping data bits d1–d4 to codeword positions</p>
+      </div>
+      <div class="code-table-wrapper">
+        <table class="code-table">
+          <thead>
+            <tr>
+              <th>Position</th>
+              <th>p1</th><th>p2</th><th>d1</th>
+              <th>p4</th><th>d2</th><th>d3</th><th>d4</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Bit index</td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td>7</td></tr>
+            <tr><td>Checks</td><td class="parity-cell">1,3,5,7</td><td class="parity-cell">2,3,6,7</td><td>data</td><td class="parity-cell">4,5,6,7</td><td>data</td><td>data</td><td>data</td></tr>
+            <tr><td>Example (1011)</td><td class="parity-cell">0</td><td class="parity-cell">1</td><td>1</td><td class="parity-cell">0</td><td>0</td><td>1</td><td>1</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== ANALYSIS ========== -->
+    <section class="section hidden" id="analysis" data-section="analysis">
+      <div class="page-header">
+        <div class="page-header-icon analysis-icon">◈</div>
+        <div>
+          <h1>Comparative Analysis</h1>
+          <p>Chart.js visualizations powered by data from stats.json (Python-generated)</p>
+        </div>
+      </div>
+
+      <!-- File info -->
+      <div class="stats-source-banner">
+        <span class="source-icon">📂</span>
+        <div>
+          <strong>Data source: <code>data/stats.json</code></strong>
+          <p>Generated by running <code>python analysis.py</code> — refresh page after regenerating.</p>
+        </div>
+        <div class="load-status" id="load-status">Loading…</div>
+      </div>
+
+      <div class="charts-grid">
+
+        <div class="chart-card wide">
+          <div class="chart-card-header">
+            <h3>Compression Ratio Comparison</h3>
+            <p>Huffman vs LZW ratio per file (higher = better)</p>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="ratioChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3>Winner Distribution</h3>
+            <p>Which algorithm won more often</p>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="winnerChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3>Average Space Saved</h3>
+            <p>Mean reduction % across all files</p>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="reductionChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3>Execution Time</h3>
+            <p>Compression time in seconds</p>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="timeChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <h3>Size Comparison</h3>
+            <p>Original vs Compressed (bytes)</p>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="sizeChart"></canvas>
+          </div>
+        </div>
+
+        <div class="chart-card wide">
+          <div class="chart-card-header">
+            <h3>Entropy vs Compression Ratio</h3>
+            <p>Scatter plot — higher entropy means harder to compress</p>
+          </div>
+          <div class="chart-wrapper">
+            <canvas id="scatterChart"></canvas>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Detailed Results Table -->
+      <div class="section-header">
+        <h2>Detailed Results Table</h2>
+        <p>Complete metrics from stats.json</p>
+      </div>
+      <div class="results-table-wrapper">
+        <table class="results-table" id="results-table">
+          <thead>
+            <tr>
+              <th>File</th>
+              <th>Original</th>
+              <th>Huffman Size</th>
+              <th>Huffman Ratio</th>
+              <th>LZW Size</th>
+              <th>LZW Ratio</th>
+              <th>Entropy</th>
+              <th>Winner</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody">
+            <!-- Filled by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile overlay -->
+  <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

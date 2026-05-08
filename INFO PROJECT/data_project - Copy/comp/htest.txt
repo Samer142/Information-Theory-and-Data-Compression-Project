@@ -1,0 +1,29 @@
+SECTION 2 — HUFFMAN CODING
+Slide 4 · Theory
+Huffman coding — optimal prefix-free coding
+Introduced by David A. Huffman in 1952, this algorithm produces the optimal variable-length, prefix-free code for any known symbol probability distribution.
+
+Core principle: assign shorter codewords to more probable symbols — a direct materialization of information theory.
+
+Theoretical guarantee: the average code length L satisfies
+   H(X) ≤ L < H(X) + 1   (within one bit of the entropy limit)
+
+Construction relies on a greedy min-heap strategy:
+Time: O(n log n) Space: O(n) Optimality: proven for symbol-by-symbol coding
+
+Visual: tree construction walkthrough · frequency → codeword table
+Slide 5 · Results
+Huffman — implementation and measured outcomes
+We built a complete Huffman codec from scratch — no libraries, no shortcuts.
+The implementation handles arbitrary binary files, stores the frequency table in the compressed header, and guarantees lossless reconstruction.
+
+Performance across our test suite:
+Diverse text (363 B) · H = 3.11 · ratio 1.19× · 16% reduction
+Repetitive data (1 KB) · H = 1.80 · ratio 3.65× · 73% reduction
+Bitmap image (500 KB) · ratio 1.28× · 22% reduction
+Compressed PNG · H ≈ 8.0 · expansion — entropy at ceiling
+
+Data integrity: 100% verified across all tests — decompressed output is byte-identical to the original.
+The PNG result is not a failure — it is the algorithm correctly identifying an incompressible source.
+
+Visual: bar chart · original vs compressed size per file
